@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading...</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #1a1a1a; /* Dark background */
+            cursor: pointer;
+            /* Tap karne par aane wale default highlight/flash ko hatane ke liye */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loader {
+            display: flex;
+            gap: 15px; /* Dots ke beech ki jagah */
+        }
+
+        .dot {
+            width: 20px;
+            height: 20px;
+            background-color: #fff; /* Initial color */
+            border-radius: 50%; /* Circle banane ke liye */
+            animation: pulse 1.4s infinite ease-in-out both;
+
+            /* Glow aur Color change ke liye smooth transition */
+            /* Ab glow (box-shadow) turant aayega aur jayega */
+            transition: background-color 0.4s ease, box-shadow 0.4s ease;
+            
+            /* Initial state mein koi glow nahi rahega */
+            /* box-shadow: 0 0 15px 5px #fff; <-- Ise yahan se hata diya hai */
+        }
+
+        /* Har dot ko thodi der se start karne ke liye */
+        .dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+        .dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        #splash-screen.fade-out {
+            opacity: 0;
+        }
+
+        @keyframes pulse {
+            0%, 80%, 100% {
+                transform: scale(0);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1.0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div class="loader">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            const splashScreen = document.getElementById('splash-screen');
+            const dots = document.querySelectorAll('.dot');
+
+            // Dots ke liye colors ki list
+            const colors = [
+                '#ff5733', // Orange
+                '#33ff57', // Green
+                '#3357ff', // Blue
+                '#f333ff', // Pink
+                '#ffeb3b'  // Yellow
+            ];
+            
+            let currentColorIndex = 0; // 0 se start, initial color #fff ke liye
+            // Initial color set karna
+            dots.forEach(dot => {
+                dot.style.backgroundColor = '#fff';
+            });
+
+            // Har tap par color badalne ka function
+            function changeColor() {
+                // Agle color ka index calculate karna
+                const newColor = colors[currentColorIndex];
+                currentColorIndex = (currentColorIndex + 1) % colors.length;
+
+                // Sabhi dots par naya color aur glow apply karna
+                dots.forEach(dot => {
+                    dot.style.backgroundColor = newColor;
+                    dot.style.boxShadow = `0 0 15px 5px ${newColor}`;
+                });
+                
+                // Thodi der baad glow ko hata dena
+                setTimeout(() => {
+                    dots.forEach(dot => {
+                        dot.style.boxShadow = 'none';
+                    });
+                }, 400); // 400ms = 0.4 seconds
+            }
+
+            // Screen par click/tap event listener lagana
+            splashScreen.addEventListener('click', changeColor);
+
+            // Pehle se chal raha logic (fade out aur redirect)
+            setTimeout(() => {
+                splashScreen.classList.add('fade-out');
+            }, 2500);
+
+            setTimeout(() => {
+                window.location.href = 'https://clients.tourna.xyz/arenazone/';
+            }, 3000);
+        };
+    </script>
+
+</body>
+</html>
